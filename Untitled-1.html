@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;700;900&family=Phudu:wght@500;700&display=swap" rel="stylesheet" />
+  <title>Bộ Đếm 5 Giây</title>
+  <style>
+    html, body {
+      width: 100%;
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-family: "Be Vietnam Pro", Arial, sans-serif;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(210, 43, 43, 0.22) 0 8%, transparent 9%),
+        radial-gradient(circle at 16% 10%, rgba(210, 43, 43, 0.2) 0 7%, transparent 8%),
+        radial-gradient(circle at 22% 8%, rgba(210, 43, 43, 0.18) 0 7%, transparent 8%),
+        radial-gradient(circle at 84% 9%, rgba(210, 43, 43, 0.22) 0 8%, transparent 9%),
+        linear-gradient(180deg, #f7e3a4 0%, #efd38f 45%, #eac780 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, #b31b1b 0 12px, transparent 12px calc(100% - 12px), #b31b1b calc(100% - 12px) 100%),
+        linear-gradient(180deg, #b31b1b 0 12px, transparent 12px calc(100% - 12px), #b31b1b calc(100% - 12px) 100%);
+      z-index: 0;
+    }
+
+    #fireworks {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 3;
+      width: min(96vw, 1100px);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .lantern-row {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 130px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .lantern {
+      position: absolute;
+      top: 18px;
+      width: 44px;
+      height: 58px;
+      border-radius: 18px 18px 14px 14px;
+      background: radial-gradient(circle at 35% 30%, #ffd67f, #df3a24 72%);
+      box-shadow: 0 0 14px rgba(255, 180, 70, 0.55);
+      transform-origin: top center;
+      animation: swing 3.2s ease-in-out infinite;
+    }
+
+    .lantern::before {
+      content: "";
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      width: 2px;
+      height: 26px;
+      transform: translateX(-50%);
+      background: #a11f1f;
+    }
+
+    .lantern::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      width: 8px;
+      height: 12px;
+      transform: translateX(-50%);
+      border-radius: 4px;
+      background: #f5bf62;
+    }
+
+    .l1 { left: 16%; animation-delay: 0s; }
+    .l2 { left: 36%; animation-delay: .6s; }
+    .l3 { left: 56%; animation-delay: 1.2s; }
+    .l4 { left: 76%; animation-delay: 1.8s; }
+
+    .doi-wrap {
+      position: fixed;
+      top: 86px;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .doi-wrap.left { left: 16px; }
+    .doi-wrap.right { right: 16px; }
+
+    .doi {
+      background: #b41f1f;
+      color: #ffe7b2;
+      padding: 9px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.25;
+      box-shadow: 0 6px 12px rgba(85, 18, 18, 0.25);
+      min-width: 62px;
+      position: relative;
+    }
+
+    .doi::before {
+      content: "";
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      width: 2px;
+      height: 24px;
+      transform: translateX(-50%);
+      background: #8f1f1f;
+    }
+
+    .doi::after {
+      content: "";
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: #f5cb76;
+    }
+
+    .start-row {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      z-index: 3;
+    }
+
+    .start-row input {
+      width: min(360px, 78vw);
+      padding: 12px;
+      border: 2px solid #b32121;
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .start-row button {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: #b32121;
+      color: #ffe7b2;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 3;
+    }
+
+    .countdown.burst .box {
+      animation: popBox 0.8s ease;
+    }
+
+    .box {
+      background: #fff9eb;
+      color: #3a1717;
+      width: 120px;
+      height: 120px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      border: 2px solid #b32121;
+      box-shadow: 0 8px 16px rgba(95, 25, 15, 0.24);
+    }
+
+    .num {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1;
+      font-family: "Phudu", "Be Vietnam Pro", Arial, sans-serif;
+    }
+
+    .label {
+      font-size: 14px;
+      color: #5c2323;
+      margin-top: -6px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .wish-final {
+      margin-top: 16px;
+      font-size: clamp(30px, 7vw, 72px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #fff2a6;
+      text-shadow: 0 0 10px rgba(255, 215, 105, 0.8), 0 0 24px rgba(255, 120, 120, 0.45);
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      position: relative;
+      z-index: 4;
+      font-family: "Phudu", "Be Vietnam Pro", Arial, sans-serif;
+    }
+
+    .wish-final.show {
+      opacity: 1;
+      transform: scale(1);
+      animation: glow 1.2s ease-in-out infinite alternate;
+    }
+
+    .wish-fly {
+      position: fixed;
+      left: 50%;
+      top: 58%;
+      transform: translate(-50%, -50%);
+      font-size: clamp(16px, 2.8vw, 28px);
+      font-weight: 800;
+      color: #fff7c9;
+      text-shadow: 0 0 10px rgba(255, 220, 120, 0.8), 0 0 24px rgba(255, 120, 120, 0.4);
+      pointer-events: none;
+      z-index: 4;
+      animation: flyAround 3.6s ease-out forwards;
+      white-space: nowrap;
+      font-family: "Phudu", "Be Vietnam Pro", Arial, sans-serif;
+    }
+
+    @keyframes popBox {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-8px) scale(1.06); }
+      100% { transform: translateY(0) scale(1); }
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 10px rgba(255, 215, 105, 0.8), 0 0 20px rgba(255, 120, 120, 0.35); }
+      to { text-shadow: 0 0 18px rgba(255, 235, 155, 0.95), 0 0 34px rgba(255, 130, 130, 0.55); }
+    }
+
+    @keyframes flyAround {
+      0% { transform: translate(-50%, -50%) scale(0.75); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.05) rotate(var(--rot)); opacity: 0; }
+    }
+
+    @keyframes swing {
+      0% { transform: rotate(-5deg); }
+      50% { transform: rotate(5deg); }
+      100% { transform: rotate(-5deg); }
+    }
+
+    @media (max-width: 700px) {
+      .l2, .l4 { display: none; }
+      .l1 { left: 24%; }
+      .l3 { left: 68%; }
+      .doi-wrap.right { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fireworks"></canvas>
+
+  <div class="lantern-row">
+    <span class="lantern l1"></span>
+    <span class="lantern l2"></span>
+    <span class="lantern l3"></span>
+    <span class="lantern l4"></span>
+  </div>
+
+  <div class="doi-wrap left">
+    <div class="doi">Vạn<br>Điều<br>Như Ý</div>
+    <div class="doi">An<br>Khang<br>Thịnh Vượng</div>
+  </div>
+  <div class="doi-wrap right">
+    <div class="doi">Tân<br>Xuân<br>Cát Tường</div>
+    <div class="doi">Phát<br>Tài<br>Phát Lộc</div>
+  </div>
+
+  <div class="wrap">
+    <div class="start-row" id="startRow">
+      <input id="nameInput" type="text" placeholder="Nhập tên của bạn..." />
+      <button id="startBtn" type="button">Bắt đầu</button>
+    </div>
+
+    <div class="countdown" id="countdown">
+      <div class="box"><div class="num" id="days">00</div><div class="label">Ngày</div></div>
+      <div class="box"><div class="num" id="hours">00</div><div class="label">Giờ</div></div>
+      <div class="box"><div class="num" id="minutes">00</div><div class="label">Phút</div></div>
+      <div class="box"><div class="num" id="seconds">05</div><div class="label">Giây</div></div>
+    </div>
+
+    <div id="wishFinal" class="wish-final">Chúc mừng năm mới</div>
+  </div>
+
+  <script>
+    const nameInput = document.getElementById("nameInput");
+    const startBtn = document.getElementById("startBtn");
+    const startRowEl = document.getElementById("startRow");
+    const daysEl = document.getElementById("days");
+    const hoursEl = document.getElementById("hours");
+    const minutesEl = document.getElementById("minutes");
+    const secondsEl = document.getElementById("seconds");
+    const countdownEl = document.getElementById("countdown");
+    const wishFinalEl = document.getElementById("wishFinal");
+    const canvas = document.getElementById("fireworks");
+    const ctx = canvas.getContext("2d");
+
+    const particles = [];
+    let fireworkTimer = null;
+    let fireworkRunning = false;
+    let flyTextTimer = null;
+    let timer = null;
+    let remainingSeconds = 5;
+    let userName = "";
+
+    const iconPool = ["🎉", "🎊", "🧧", "✨", "🌸", "🎆"];
+    const wishPool = [
+      "Chúc mừng năm mới, {name}!",
+      "Chúc {name} an khang thịnh vượng!",
+      "Chúc {name} vạn sự như ý!",
+      "Chúc {name} phát tài phát lộc!",
+      "Chúc {name} sức khỏe hạnh phúc!"
+    ];
+
+    function pad(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function burst() {
+      countdownEl.classList.remove("burst");
+      void countdownEl.offsetWidth;
+      countdownEl.classList.add("burst");
+    }
+
+    function resizeCanvas() {
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(window.innerWidth * ratio);
+      canvas.height = Math.floor(window.innerHeight * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function explode(x, y) {
+      const colors = ["#ffd166", "#ff6b6b", "#9bf6ff", "#caffbf", "#ffd6ff"];
+      const total = 42;
+      for (let i = 0; i < total; i += 1) {
+        const angle = (Math.PI * 2 * i) / total;
+        const speed = 1.5 + Math.random() * 2.5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 60 + Math.random() * 25,
+          age: 0,
+          size: 1.5 + Math.random() * 2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function drawFireworks() {
+      if (!fireworkRunning && particles.length === 0) return;
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.globalCompositeOperation = "lighter";
+
+      for (let i = particles.length - 1; i >= 0; i -= 1) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.02;
+        p.vx *= 0.99;
+        p.age += 1;
+        const alpha = 1 - p.age / p.life;
+
+        if (alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(drawFireworks);
+    }
+
+    function startFireworks() {
+      if (fireworkRunning) return;
+      fireworkRunning = true;
+      drawFireworks();
+      fireworkTimer = setInterval(() => {
+        const x = 120 + Math.random() * (window.innerWidth - 240);
+        const y = 70 + Math.random() * (window.innerHeight * 0.45);
+        explode(x, y);
+      }, 450);
+    }
+
+    function spawnFlyingWish() {
+      const item = document.createElement("div");
+      item.className = "wish-fly";
+      const icon = iconPool[Math.floor(Math.random() * iconPool.length)];
+      const wish = wishPool[Math.floor(Math.random() * wishPool.length)].replace("{name}", userName);
+      item.textContent = `${icon} ${wish} ${icon}`;
+      item.style.setProperty("--dx", `${-420 + Math.random() * 840}px`);
+      item.style.setProperty("--dy", `${-300 + Math.random() * 380}px`);
+      item.style.setProperty("--rot", `${-18 + Math.random() * 36}deg`);
+      document.body.appendChild(item);
+      setTimeout(() => item.remove(), 3600);
+    }
+
+    function startFlyingWishes() {
+      if (flyTextTimer) return;
+      for (let i = 0; i < 5; i += 1) {
+        setTimeout(spawnFlyingWish, i * 220);
+      }
+      flyTextTimer = setInterval(spawnFlyingWish, 520);
+    }
+
+    function updateCountdown() {
+      if (remainingSeconds < 0) return;
+
+      daysEl.textContent = "00";
+      hoursEl.textContent = "00";
+      minutesEl.textContent = "00";
+      secondsEl.textContent = pad(remainingSeconds);
+      burst();
+
+      if (remainingSeconds === 0) {
+        const icon = iconPool[Math.floor(Math.random() * iconPool.length)];
+        const wish = wishPool[Math.floor(Math.random() * wishPool.length)].replace("{name}", userName);
+        wishFinalEl.textContent = `${icon} ${wish} ${icon}`;
+        wishFinalEl.classList.add("show");
+        startFireworks();
+        startFlyingWishes();
+      }
+
+      remainingSeconds -= 1;
+    }
+
+    function runCountdown() {
+      updateCountdown();
+      timer = setInterval(() => {
+        updateCountdown();
+        if (remainingSeconds < 0) {
+          clearInterval(timer);
+        }
+      }, 1000);
+    }
+
+    function startSequence() {
+      const name = nameInput.value.trim();
+      if (!name) {
+        alert("Nhập tên trước nhé!");
+        nameInput.focus();
+        return;
+      }
+
+      userName = name;
+      remainingSeconds = 5;
+      wishFinalEl.classList.remove("show");
+      if (timer) clearInterval(timer);
+      startRowEl.style.display = "none";
+      runCountdown();
+    }
+
+    startBtn.addEventListener("click", startSequence);
+    nameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") startSequence();
+    });
+
+    daysEl.textContent = "00";
+    hoursEl.textContent = "00";
+    minutesEl.textContent = "00";
+    secondsEl.textContent = "05";
+
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+  </script>
+</body>
+</html>
